@@ -59,6 +59,7 @@ class Game:
         self.enemies = pygame.sprite.Group()
         self.player = Player()
         self.all_sprites.add(self.player)
+        self.play_time_ms = 0
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
@@ -105,6 +106,7 @@ class Game:
         if self.on_title:
             return  # 시작 화면에서는 배경만 흐름.
 
+        self.play_time_ms += self.clock.get_time()
         self.player.update(pygame.key.get_pressed())
         self.bullets.update()
         self.enemies.update()
@@ -150,6 +152,10 @@ class Game:
         surface = font.render(text, True, color)
         self.screen.blit(surface, surface.get_rect(**position))
 
+    def format_play_time(self):
+        minutes, seconds = divmod(self.play_time_ms // 1000, 60)
+        return f"TIME: {minutes:02d}m {seconds:02d}s"
+
     def draw(self):
         self.background.draw(self.screen)
         if self.on_title:
@@ -160,6 +166,7 @@ class Game:
         if self.game_over:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
+        self.draw_text(self.format_play_time(), self.font, WHITE, midtop=(WIDTH // 2, 10))
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
 
         self.draw_text(
@@ -188,7 +195,6 @@ class Game:
     def draw_game_over(self):
         """게임 오버 화면. self.game_over 가 True 일 때 draw() 가 부른다."""
         # TODO(F4): 화면 가운데에 "GAME OVER" 와 이번 판 점수를 표시할 것.
-        # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
         cx = WIDTH // 2
         cy = HEIGHT // 2
 
@@ -205,7 +211,7 @@ class Game:
             WHITE,
             center=(cx, cy + 10)
         )
-
+        # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
         self.draw_text(
             f"HIGH SCORE: {self.high_score}",
             self.font,
@@ -214,10 +220,13 @@ class Game:
         )
 
         self.draw_text(
+            self.format_play_time(), self.font, WHITE, center=(cx, cy + 85)
+        )
+        self.draw_text(
             "Press R to restart",
             self.font,
             WHITE,
-            center=(cx, cy + 100)
+            center=(cx, cy + 135)
         )
 
     # ---------------- 게임 루프 ----------------
