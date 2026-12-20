@@ -64,6 +64,7 @@ class Game:
         self.lives = START_LIVES
         self.game_over = False
         self.paused = False
+        self.menu_open = False
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -72,12 +73,14 @@ class Game:
                 self.running = False
             elif self.on_title:
                 self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
+            elif self.menu_open:
+                self.handle_menu_event(event)
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and not self.game_over:
+                self.menu_open = True
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_p and not self.game_over:
                 self.paused = not self.paused
             elif self.paused:
-                # 일시정지 중에는 종료 입력만 처리하고 적 생성과 발사를 막는다.
-                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                    self.running = False
+                continue
             elif event.type == SPAWN_ENEMY and not self.game_over:
                 enemy = Enemy()
                 self.enemies.add(enemy)
@@ -104,9 +107,16 @@ class Game:
             elif event.key == pygame.K_ESCAPE:
                 self.running = False
 
+    def handle_menu_event(self, event):
+        """게임 메뉴에서 숫자 키 입력을 처리한다."""
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_1:
+                self.menu_open = False
+                self.paused = False
+
     # ---------------- 갱신 ----------------
     def update(self):
-        if self.paused:
+        if self.paused or self.menu_open:
             return
         if self.game_over:
             return  # 게임 오버면 화면(배경 포함)을 멈춤.
@@ -187,6 +197,8 @@ class Game:
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         if self.game_over:
             self.draw_game_over()
+        elif self.menu_open:
+            self.draw_menu()
         elif self.paused:
             self.screen.blit(self.dark_shade, (0, 0))
             self.draw_text(
@@ -198,6 +210,15 @@ class Game:
                 center=(WIDTH // 2, HEIGHT // 2 + 50)
             )
         pygame.display.flip()
+
+    def draw_menu(self):
+        """ESC키를 눌렀을 때 게임 메뉴를 표시한다."""
+        cx = WIDTH // 2
+        cy = HEIGHT // 2
+
+        self.screen.blit(self.dark_shade, (0,0))
+        self.draw_text("GAME MENU", self.big_font, YELLOW, center=(cx, cy-90))
+        self.draw_text("1 : Resume", self.font, WHITE, center=(cx, cy))
 
     def draw_title(self):
         """시작 화면: 게임 이름, 플레이어 그림, 조작 안내, 깜빡이는 시작 안내."""
