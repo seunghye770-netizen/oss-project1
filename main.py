@@ -114,6 +114,13 @@ class Game:
                 self.menu_open = False
                 self.paused = False
 
+            elif event.key == pygame.K_2:
+                self.reset()
+                self.on_title = True
+
+            elif event.key == pygame.K_3:
+                self.running = False
+
     # ---------------- 갱신 ----------------
     def update(self):
         if self.paused or self.menu_open:
@@ -219,6 +226,8 @@ class Game:
         self.screen.blit(self.dark_shade, (0,0))
         self.draw_text("GAME MENU", self.big_font, YELLOW, center=(cx, cy-90))
         self.draw_text("1 : Resume", self.font, WHITE, center=(cx, cy))
+        self.draw_text("2 : Main Menu", self.font, WHITE, center=(cx, cy+40))
+        self.draw_text("3 : Quit", self.font, WHITE, center=(cx, cy+80))
 
     def draw_title(self):
         """시작 화면: 게임 이름, 플레이어 그림, 조작 안내, 깜빡이는 시작 안내."""
