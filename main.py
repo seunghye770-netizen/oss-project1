@@ -110,7 +110,10 @@ class Game:
     def handle_menu_event(self, event):
         """게임 메뉴에서 숫자 키 입력을 처리한다."""
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_1:
+            if event.key == pygame.K_ESCAPE:
+                self.menu_open = False
+            
+            elif event.key == pygame.K_1:
                 self.menu_open = False
                 self.paused = False
 
@@ -228,6 +231,7 @@ class Game:
         self.draw_text("1 : Resume", self.font, WHITE, center=(cx, cy))
         self.draw_text("2 : Main Menu", self.font, WHITE, center=(cx, cy+40))
         self.draw_text("3 : Quit", self.font, WHITE, center=(cx, cy+80))
+        self.draw_text("ESC : Close Menu", self.font, WHITE, center=(cx, cy+120))
 
     def draw_title(self):
         """시작 화면: 게임 이름, 플레이어 그림, 조작 안내, 깜빡이는 시작 안내."""
