@@ -9,6 +9,7 @@ from settings import (
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
     PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
+    INVINCIBLE_FRAMES, BLINK_INTERVAL,
 )
 
 _image_cache = {}
@@ -56,11 +57,27 @@ class Player(pygame.sprite.Sprite):
 
     def __init__(self):
         super().__init__()
-        self.image = load_frame(*PLAYER_FRAME)
+        self.image = load_frame(*PLAYER_FRAME).copy()
         self.rect = self.image.get_rect(midbottom=(WIDTH // 2, HEIGHT - 10))
+        self.invincible_frames = 0  # 0 보다 크면 무적 상태 (남은 프레임 수)
+
+    @property
+    def invincible(self):
+        return self.invincible_frames > 0
+
+    def start_invincible(self):
+        """피격 후 무적 상태를 시작한다."""
+        self.invincible_frames = INVINCIBLE_FRAMES
 
     def update(self, keys):
         """매 프레임 한 번 불린다. keys 는 pygame.key.get_pressed() 의 결과."""
+        if self.invincible_frames > 0:
+            self.invincible_frames -= 1
+        # 무적 중에는 일정 프레임마다 투명/불투명을 번갈아 깜빡이고, 끝나면 원래대로 돌린다.
+        if self.invincible_frames > 0 and (self.invincible_frames // BLINK_INTERVAL) % 2 == 0:
+            self.image.set_alpha(80)
+        else:
+            self.image.set_alpha(255)
         # TODO(F1): 왼쪽 방향키(keys[pygame.K_LEFT])를 누르고 있으면 PLAYER_SPEED 만큼 왼쪽으로,
         #           오른쪽 방향키(keys[pygame.K_RIGHT])면 오른쪽으로 움직이게 할 것.
         #           플레이어가 화면 왼쪽·오른쪽 끝 밖으로 나가지 않도록 위치를 제한.

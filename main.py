@@ -153,7 +153,10 @@ class Game:
         collisions = pygame.sprite.spritecollide(
             self.player, self.enemies, True
         )
-        self.lives -= len(collisions)
+        # 무적 중에 부딪힌 적은 없애기만 하고, 무적이 아닐 때만 생명을 1 줄인 뒤 무적을 시작한다.
+        if collisions and not self.player.invincible:
+            self.lives -= 1
+            self.player.start_invincible()
 
         # 화면 아래로 지나간 적은 없앨 것.
         for enemy in list(self.enemies):
